@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102033">
+<title>Tính lượng oxy đã sử dụng</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1421;--panel:#142338;--field:#0c1929;--line:#2b4059;--text:#f4f7fb;--muted:#a7b5c8;--accent:#38bdf8;--green:#34d399}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:calc(20px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(155deg,#142b43,var(--bg) 55%);color:var(--text)}
+main{max-width:520px;margin:auto}
+header{margin:6px 3px 22px}.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:27px;margin:7px 0}.sub{font-size:14px;color:var(--muted);line-height:1.5}
+.card{background:rgba(20,35,56,.96);border:1px solid var(--line);border-radius:21px;padding:18px;margin-bottom:14px;box-shadow:0 16px 40px #0003}
+h2{font-size:16px;margin:0 0 15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{margin-bottom:13px}.field:last-child{margin-bottom:0}
+label{display:block;font-size:13px;font-weight:650;margin:0 0 7px;color:#dce7f4}
+input{width:100%;min-width:0;padding:13px 11px;border-radius:11px;border:1px solid #3a506c;background:var(--field);color:var(--text);font:inherit;font-size:16px;accent-color:var(--accent)}
+input::placeholder{color:#71839a}
+.hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
+.flow-wrap{display:flex;align-items:center;border:1px solid #3a506c;background:var(--field);border-radius:11px;padding:0 12px}
+.flow-wrap input{border:0;background:transparent;padding:13px 0}
+.unit{font-size:13px;color:var(--muted);white-space:nowrap;margin-left:8px}
+button{width:100%;padding:15px;border:0;border-radius:12px;background:var(--accent);color:#062238;font-size:16px;font-weight:800;margin-top:3px}
+button:active{transform:scale(.99)}
+.result{background:#0b1929;border:1px solid #2d4b65;border-radius:16px;padding:17px;margin-top:15px}
+.result-label{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.1em}
+.big{font-size:42px;font-weight:850;letter-spacing:-.04em;margin:4px 0}
+.big small{font-size:16px;color:var(--muted);font-weight:600;letter-spacing:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:#14263b;border-radius:12px;padding:12px}
+.stat span{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.stat strong{font-size:18px}
+.note{color:var(--muted);font-size:12px;line-height:1.55;margin:13px 3px}
+.error{color:#fca5a5;font-size:13px;line-height:1.4;margin-top:10px;min-height:18px}
+.secondary{background:transparent;color:#c8d5e5;border:1px solid var(--line);margin-top:10px}
+.formula{font-size:13px;line-height:1.7;color:#d0dbea}
+.formula b{color:#fff}
+footer{text-align:center;color:#71839a;font-size:11px;margin-top:20px}
+@media(max-width:360px){.grid{grid-template-columns:1fr}.big{font-size:36px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">Công cụ tính toán y tế</div>
+<h1>Lượng oxy đã sử dụng</h1>
+<div class="sub">Tính thời gian thở oxy, tổng thể tích oxy tiêu thụ và số bình oxy tương đương.</div>
+</header>
+
+<section class="card">
+<h2>1. Thời gian sử dụng oxy</h2>
+<div class="grid">
+<div class="field">
+<label for="startDate">Ngày bắt đầu (không bắt buộc)</label>
+<input id="startDate" type="date">
+<div class="hint">Để trống: mặc định hôm nay</div>
+</div>
+<div class="field">
+<label for="startTime">Giờ bắt đầu</label>
+<input id="startTime" type="time" value="08:00" required>
+</div>
+<div class="field">
+<label for="endDate">Ngày kết thúc (không bắt buộc)</label>
+<input id="endDate" type="date">
+<div class="hint">Để trống: mặc định hôm nay</div>
+</div>
+<div class="field">
+<label for="endTime">Giờ kết thúc</label>
+<input id="endTime" type="time" value="12:00" required>
+</div>
+</div>
+</section>
+
+<section class="card">
+<h2>2. Lưu lượng oxy</h2>
+<div class="field">
+<label for="flow">Lưu lượng oxy</label>
+<div class="flow-wrap"><input id="flow" type="number" inputmode="decimal" min="0.1" max="1000" step="0.1" value="5"><span class="unit">lít/phút</span></div>
+</div>
+<div class="field">
+<label for="capacity">Dung tích mỗi bình</label>
+<div class="flow-wrap"><input id="capacity" type="number" value="150" readonly><span class="unit">lít/bình</span></div>
+<div class="hint">Mặc định 150 lít/bình</div>
+</div>
+<button id="calculate">Tính lượng oxy đã dùng</button>
+<div class="error" id="error" role="alert"></div>
+<div class="result" aria-live="polite">
+<div class="result-label">SỐ BÌNH OXY TƯƠNG ĐƯƠNG</div>
+<div class="big" id="bottles">0,00 <small>bình</small></div>
+<div class="stats">
+<div class="stat"><span>Thời gian sử dụng</span><strong id="minutes">240 phút</strong></div>
+<div class="stat"><span>Tổng oxy tiêu thụ</span><strong id="liters">1.200 lít</strong></div>
+<div class="stat"><span>Số bình nguyên cần chuẩn bị</span><strong id="whole">8 bình</strong></div>
+<div class="stat"><span>Lưu lượng</span><strong id="shownFlow">5 lít/phút</strong></div>
+</div>
+</div>
+<button class="secondary" id="reset">Đặt lại</button>
+</section>
+
+<section class="card">
+<h2>Công thức tính</h2>
+<div class="formula">
+<b>Thời gian (phút)</b> = Thời điểm kết thúc − Thời điểm bắt đầu<br>
+<b>Lượng oxy (lít)</b> = Lưu lượng (lít/phút) × Thời gian (phút)<br>
+<b>Số bình</b> = Lượng oxy tiêu thụ ÷ 150
+</div>
+</section>
+<p class="note"><b>Lưu ý:</b> Nếu thời gian sử dụng qua nửa đêm, hãy chọn ngày bắt đầu và ngày kết thúc tương ứng. Nếu bỏ trống ngày, cả hai mốc thời gian được hiểu là cùng ngày hôm nay. Kết quả là lượng oxy lý thuyết theo lưu lượng cài đặt; lượng oxy thực tế còn phụ thuộc áp suất, dung tích hữu dụng và lượng khí còn lại trong bình.</p>
+<footer>Dữ liệu được tính ngay trên thiết bị, không gửi lên máy chủ.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(n,d=0)=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:d,minimumFractionDigits:d}).format(n);
+function localDateString(d=new Date()){
+ const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
+ return `${y}-${m}-${day}`;
+}
+function calculate(){
+ $('error').textContent='';
+ const startTime=$('startTime').value,endTime=$('endTime').value;
+ const flow=Number($('flow').value),capacity=150;
+ if(!startTime||!endTime){$('error').textContent='Vui lòng nhập giờ bắt đầu và giờ kết thúc.';return;}
+ if(!Number.isFinite(flow)||flow<=0){$('error').textContent='Lưu lượng oxy phải lớn hơn 0 lít/phút.';return;}
+ const sd=$('startDate').value||localDateString();
+ const ed=$('endDate').value||localDateString();
+ const start=new Date(`${sd}T${startTime}:00`);
+ const end=new Date(`${ed}T${endTime}:00`);
+ const diffMs=end-start;
+ if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||diffMs<=0){
+ $('error').textContent='Thời điểm kết thúc phải sau thời điểm bắt đầu. Nếu dùng qua nửa đêm, hãy chọn ngày kết thúc là ngày hôm sau.';return;
+ }
+ const minutes=diffMs/60000;
+ const liters=minutes*flow;
+ const bottles=liters/capacity;
+ $('bottles').innerHTML=fmt(bottles,2)+' <small>bình</small>';
+ $('minutes').textContent=fmt(minutes,0)+' phút';
+ $('liters').textContent=fmt(liters,1)+' lít';
+ $('whole').textContent=fmt(Math.ceil(bottles),0)+' bình';
+ $('shownFlow').textContent=fmt(flow,1)+' lít/phút';
+}
+$('calculate').addEventListener('click',calculate);
+['startDate','startTime','endDate','endTime','flow'].forEach(id=>$(id).addEventListener('input',calculate));
+$('reset').addEventListener('click',()=>{
+ $('startDate').value='';$('endDate').value='';$('startTime').value='08:00';$('endTime').value='12:00';$('flow').value='5';calculate();
+});
+calculate();
+</script>
+</body>
+</html>
