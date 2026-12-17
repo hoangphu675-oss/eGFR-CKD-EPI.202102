@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Máy tính BMI</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--muted:#9aa9bd;--text:#f4f7fb;--accent:#38bdf8;--line:#26364d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,#10213a 0%,var(--bg) 52%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:480px;margin:0 auto}
+header{margin:10px 2px 24px}
+.eyebrow{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:30px;line-height:1.15;margin:8px 0}
+.sub{color:var(--muted);font-size:14px;line-height:1.5}
+.card{background:rgba(17,28,46,.94);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 18px 50px #0005}
+label{display:block;font-size:14px;font-weight:650;margin:0 0 8px}
+.field{margin-bottom:18px}
+.input-wrap{display:flex;align-items:center;background:#0b1525;border:1px solid #31445f;border-radius:13px;padding:0 14px}
+input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font-size:20px;padding:15px 0}
+.unit{color:var(--muted);font-size:14px;margin-left:10px}
+button{width:100%;border:0;border-radius:13px;padding:15px;font-size:16px;font-weight:750;background:var(--accent);color:#062033;margin-top:3px}
+button:active{transform:scale(.99)}
+.result{margin-top:18px;border-radius:18px;background:#0b1525;border:1px solid var(--line);padding:20px;text-align:center}
+.result-label{font-size:12px;color:var(--muted);letter-spacing:.1em;font-weight:700}
+.value{font-size:54px;font-weight:800;letter-spacing:-.04em;margin:4px 0}
+.status{display:inline-block;border-radius:99px;padding:7px 13px;font-size:14px;font-weight:700;background:#1d3b50;color:#7dd3fc}
+.advice{font-size:13px;color:var(--muted);line-height:1.5;margin:12px 0 0}
+.scale{margin-top:20px}
+.scale-title{font-size:13px;color:var(--muted);margin-bottom:10px}
+.bar{height:9px;border-radius:99px;background:linear-gradient(90deg,#60a5fa 0 24%,#34d399 24% 49%,#fbbf24 49% 65%,#fb923c 65% 82%,#f87171 82%);position:relative}
+.marker{position:absolute;top:-4px;width:3px;height:17px;background:white;border-radius:3px;left:0;box-shadow:0 0 0 2px #0b1525}
+.legend{display:flex;justify-content:space-between;gap:6px;font-size:10px;color:var(--muted);margin-top:8px}
+.note{margin:18px 4px 0;color:var(--muted);font-size:12px;line-height:1.55}
+.reset{background:transparent;color:#b9c8da;border:1px solid var(--line);margin-top:10px}
+footer{text-align:center;color:#708198;font-size:11px;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">Công cụ sức khỏe</div>
+<h1>Máy tính BMI</h1>
+<div class="sub">Tính chỉ số khối cơ thể và phân loại theo ngưỡng tham khảo dành cho người trưởng thành châu Á.</div>
+</header>
+<section class="card">
+<div class="field">
+<label for="weight">Cân nặng</label>
+<div class="input-wrap"><input id="weight" type="number" inputmode="decimal" min="1" max="500" step="0.1" value="65" placeholder="Ví dụ: 65"><span class="unit">kg</span></div>
+</div>
+<div class="field">
+<label for="height">Chiều cao</label>
+<div class="input-wrap"><input id="height" type="number" inputmode="decimal" min="50" max="250" step="0.1" value="170" placeholder="Ví dụ: 170"><span class="unit">cm</span></div>
+</div>
+<button id="calc">Tính BMI</button>
+<div class="result" aria-live="polite">
+<div class="result-label">CHỈ SỐ BMI</div>
+<div class="value" id="bmi">22.5</div>
+<div class="status" id="status">Bình thường</div>
+<p class="advice" id="advice">Chỉ số nằm trong khoảng tham khảo bình thường.</p>
+<div class="scale">
+<div class="scale-title">Thang phân loại BMI</div>
+<div class="bar"><div class="marker" id="marker"></div></div>
+<div class="legend"><span>Thiếu cân</span><span>Bình thường</span><span>Thừa cân</span><span>Béo phì</span></div>
+</div>
+</div>
+<button class="reset" id="reset">Đặt lại</button>
+</section>
+<p class="note"><b>Lưu ý:</b> Phân loại tham khảo cho người trưởng thành: thiếu cân &lt;18,5; bình thường 18,5–22,9; thừa cân 23–24,9; béo phì độ I 25–29,9; béo phì độ II ≥30. BMI không thay thế đánh giá lâm sàng và không áp dụng trực tiếp cho trẻ em, phụ nữ mang thai hoặc một số nhóm đặc thù.</p>
+<footer>Chạy trực tiếp trên thiết bị · Không cần kết nối mạng</footer>
+</main>
+<script>
+const w=document.getElementById('weight'),h=document.getElementById('height');
+const bmiEl=document.getElementById('bmi'),statusEl=document.getElementById('status'),adviceEl=document.getElementById('advice'),marker=document.getElementById('marker');
+function calculate(){
+ const weight=Number(w.value),height=Number(h.value);
+ if(!weight||!height||weight<=0||height<=0||height>250||weight>500){bmiEl.textContent='—';statusEl.textContent='Kiểm tra dữ liệu';adviceEl.textContent='Vui lòng nhập cân nặng và chiều cao hợp lệ.';marker.style.left='0%';return;}
+ const bmi=weight/Math.pow(height/100,2);
+ bmiEl.textContent=bmi.toFixed(1);
+ let status,advice;
+ if(bmi<18.5){status='Thiếu cân';advice='Nên đánh giá tình trạng dinh dưỡng và nguyên nhân sụt cân nếu có.';}
+ else if(bmi<23){status='Bình thường';advice='Chỉ số nằm trong khoảng tham khảo bình thường.';}
+ else if(bmi<25){status='Thừa cân';advice='Nên chú ý chế độ ăn, vận động và vòng eo.';}
+ else if(bmi<30){status='Béo phì độ I';advice='Nên đánh giá thêm nguy cơ chuyển hóa và bệnh đồng mắc.';}
+ else{status='Béo phì độ II';advice='Nên được đánh giá toàn diện nguy cơ sức khỏe và kế hoạch can thiệp.';}
+ statusEl.textContent=status;adviceEl.textContent=advice;
+ marker.style.left=Math.min(98,Math.max(1,(bmi/40)*100))+'%';
+}
+document.getElementById('calc').addEventListener('click',calculate);
+[w,h].forEach(el=>el.addEventListener('input',calculate));
+document.getElementById('reset').addEventListener('click',()=>{w.value='';h.value='';calculate();w.focus();});
+calculate();
+</script>
+</body>
+</html>
